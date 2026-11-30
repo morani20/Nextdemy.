@@ -1,0 +1,26 @@
+# Base stage
+FROM oven/bun:1 AS base
+WORKDIR /app
+
+# Turbo Stage - prune the monorepo down to what the API needs
+FROM base AS turbo
+COPY . .
+RUN bun add -g turbo
+RUN turbo prune api --docker
+
+# Install production dependencies
+FROM base AS prod-deps
+COPY --from=turbo /app/out/json/ .
+COPY --from=turbo /app/out/bun.lock ./
+RUN bun install --frozen-lockfile --production
+
+# Runner Stage (the API has no build step; bun runs the TypeScript directly)
+FROM base AS runner
+WORKDIR /app
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=turbo /app/out/full/ .
+ENV NODE_ENV=production
+USER bun
+WORKDIR /app/apps/api
+EXPOSE 5000
+CMD ["bun", "src/server.ts"]
