@@ -20,7 +20,7 @@ const envSchema = z.object({
   UPDATE_PASSWORD_BASE_URL: z.string().url(),
   CONTACT_MAIL: z.string().email(),
   EMAIL_FROM: z.string().email(),
-  MONGODB_URL: z.string().url(),
+  MONGODB_URL: z.string().startsWith("mongodb"),
   CLOUDINARY_CLOUD_NAME: z.string(),
   CLOUDINARY_API_KEY: z.string(),
   CLOUDINARY_API_SECRET: z.string(),
